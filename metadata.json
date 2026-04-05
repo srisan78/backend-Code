@@ -1,0 +1,5 @@
+{
+  "name": "Milk Delivery Backend API",
+  "description": "Backend API for a milk delivery service, built with Express, TypeScript, Prisma, and JWT auth.",
+  "requestFramePermissions": []
+}

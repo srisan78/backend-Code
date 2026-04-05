@@ -1,0 +1,89 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id            Int            @id @default(autoincrement())
+  email         String         @unique
+  password      String
+  role          String         @default("user") // "user" or "admin"
+  name          String
+  phone         String?
+  addresses     Address[]
+  orders        Order[]
+  subscriptions Subscription[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+}
+
+model Address {
+  id        Int     @id @default(autoincrement())
+  userId    Int
+  user      User    @relation(fields: [userId], references: [id])
+  street    String
+  city      String
+  state     String
+  zipCode   String
+  isDefault Boolean @default(false)
+}
+
+model Product {
+  id           Int            @id @default(autoincrement())
+  name         String
+  description  String
+  price        Float
+  quantity     Float
+  unit         String         // "litre", "kg", "packet"
+  category     String         // "Milk", "Curd", "Butter", "Paneer"
+  availability Boolean        @default(true)
+  orderItems   OrderItem[]
+  subscriptions Subscription[]
+}
+
+model Subscription {
+  id             Int      @id @default(autoincrement())
+  userId         Int
+  user           User     @relation(fields: [userId], references: [id])
+  productId      Int
+  product        Product  @relation(fields: [productId], references: [id])
+  quantityPerDay Float
+  deliveryTime   String   // "morning", "evening"
+  status         String   // "active", "paused", "cancelled"
+  startDate      DateTime @default(now())
+}
+
+model Order {
+  id          Int         @id @default(autoincrement())
+  userId      Int
+  user        User        @relation(fields: [userId], references: [id])
+  status      String      // "Pending", "Confirmed", "Delivered", "Cancelled"
+  totalAmount Float
+  items       OrderItem[]
+  payment     Payment?
+  createdAt   DateTime    @default(now())
+}
+
+model OrderItem {
+  id        Int     @id @default(autoincrement())
+  orderId   Int
+  order     Order   @relation(fields: [orderId], references: [id])
+  productId Int
+  product   Product @relation(fields: [productId], references: [id])
+  quantity  Float
+  price     Float
+}
+
+model Payment {
+  id            Int      @id @default(autoincrement())
+  orderId       Int      @unique
+  order         Order    @relation(fields: [orderId], references: [id])
+  amount        Float
+  status        String   // "Success", "Failed"
+  transactionId String?
+  createdAt     DateTime @default(now())
+}
